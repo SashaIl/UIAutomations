@@ -36,15 +36,15 @@ namespace GenerateInterestDataFromInterestCalculator
                 var inputStartDate = locator.FindChildAt(inputPane, 1, InterestCalculatorElement.Pane, out foundElement);
                 var inputEndDate = locator.FindChildAt(inputPane, 0, InterestCalculatorElement.Pane, out foundElement);
                 var inputRoundingComboBox = locator.FindChildAt(inputPane, 0, InterestCalculatorElement.ComboBox, out foundElement);
-                var inputAmmount = locator.FindChildAt(inputPane, 0, InterestCalculatorElement.Edit, out foundElement);
+                var inputAmount = locator.FindChildAt(inputPane, 0, InterestCalculatorElement.Edit, out foundElement);
 
                 var resultPane = locator.FindChildAt(mainPane, 1, InterestCalculatorElement.Pane, out foundElement);
-                var resultAmmount = locator.FindChildAt(resultPane, 4, InterestCalculatorElement.Edit, out foundElement);
+                var resultAmount = locator.FindChildAt(resultPane, 4, InterestCalculatorElement.Edit, out foundElement);
 
                 OdsetkiRoot odsetkiRoot = new OdsetkiRoot();
                 int odsetkiId = 0;
 
-                decimal previousAmmount = -1;
+                decimal previousAmount = -1;
 
                 int missedAttempts = 0;
 
@@ -61,9 +61,9 @@ namespace GenerateInterestDataFromInterestCalculator
                     for (int j = 0; j < 25; j++)
                     {
                         // Random decimal number between 0 and 10000
-                        decimal ammount = (decimal)Math.Round((random.NextDouble() * 10000),2);
+                        decimal amount = (decimal)Math.Round((random.NextDouble() * 10000),2);
 
-                        InputAmmount(inputAmmount, ammount);
+                        InputAmount(inputAmount, amount);
                         if(j == 0)
                             Thread.Sleep(3000);
 
@@ -72,14 +72,14 @@ namespace GenerateInterestDataFromInterestCalculator
 
                         for(int x = 0; x < 5; x++)
                         {
-                            resultAmmountValue = ReadAmmount(resultAmmount);
-                            if (resultAmmountValue != previousAmmount && resultAmmountValue != -1)
+                            resultAmmountValue = ReadAmount(resultAmount);
+                            if (resultAmmountValue != previousAmount && resultAmmountValue != -1)
                                 break;
 
                             ++missedAttempts;
                             Thread.Sleep(500); // Wait for the input to be processed
                         }
-                        previousAmmount = resultAmmountValue;
+                        previousAmount = resultAmmountValue;
 
                         odsetkiRoot.Results.Add(new OdsetkiResult()
                         {
@@ -87,7 +87,7 @@ namespace GenerateInterestDataFromInterestCalculator
                             IdSlownikOdsetek = 1, // Assuming a static value for the dictionary ID
                             DataPocz = startDate,
                             DataKon = endDate,
-                            Kwota = ammount,
+                            Kwota = amount,
                             ZaokroglenieOdsetki = 0.01,
                             Odsetki = resultAmmountValue
                         });
@@ -125,15 +125,15 @@ namespace GenerateInterestDataFromInterestCalculator
             comboBox.Select(index);
         }
 
-        private static void InputAmmount(AutomationElement ammountAutomationElement, decimal ammount)
+        private static void InputAmount(AutomationElement amountAutomationElement, decimal amount)
         {
-            ammountAutomationElement.AsTextBox().Text = string.Empty; // Clear the existing text
-            ammountAutomationElement.Focus();
-            Keyboard.Type(ammount.ToString());
+            amountAutomationElement.AsTextBox().Text = string.Empty; // Clear the existing text
+            amountAutomationElement.Focus();
+            Keyboard.Type(amount.ToString());
             //Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
 
-            var x = ammountAutomationElement.BoundingRectangle.Right;
-            var y = ammountAutomationElement.BoundingRectangle.Center().Y;
+            var x = amountAutomationElement.BoundingRectangle.Right;
+            var y = amountAutomationElement.BoundingRectangle.Center().Y;
             Point point = new Point(x + 10, y);
 
             Mouse.Click(point, MouseButton.Left);
@@ -141,7 +141,7 @@ namespace GenerateInterestDataFromInterestCalculator
             //Thread.Sleep(2000); // Wait for the input to be processed
         }
 
-        private static decimal ReadAmmount(AutomationElement automationElement)
+        private static decimal ReadAmount(AutomationElement automationElement)
         {
             var value = automationElement.AsTextBox().Text;
             var culture = new CultureInfo("pl-PL");
