@@ -16,6 +16,10 @@ namespace GenerateInterestDataFromInterestCalculator
 {
     internal class Program
     {
+
+        const int DATES_COUNT_TO_GENERATE = 5;
+        const int AMOUNTS_COUNT_TO_GENERATE = 5;
+
         static void Main(string[] args)
         {
 
@@ -50,7 +54,7 @@ namespace GenerateInterestDataFromInterestCalculator
 
                 SelectComboBox(inputRoundingComboBox.AsComboBox(), 0);
                 Random random = new Random();
-                for (int i = 0; i < 25; i++)
+                for (int dateIndex = 0; dateIndex < DATES_COUNT_TO_GENERATE; dateIndex++)
                 {
                     DateTime startDate = DateTime.Today.AddDays(-random.Next(365*5));
                     DateTime endDate = startDate.AddDays(random.Next(0, 365*5)); // Ensure end date is after start date
@@ -58,13 +62,13 @@ namespace GenerateInterestDataFromInterestCalculator
                     InputDate(inputStartDate, startDate);
                     InputDate(inputEndDate, endDate);
 
-                    for (int j = 0; j < 25; j++)
+                    for (int amountIndex = 0; amountIndex < AMOUNTS_COUNT_TO_GENERATE; amountIndex++)
                     {
                         // Random decimal number between 0 and 10000
                         decimal amount = (decimal)Math.Round((random.NextDouble() * 10000),2);
 
                         InputAmount(inputAmount, amount);
-                        if(j == 0)
+                        if(amountIndex == 0)
                             Thread.Sleep(3000);
 
 
