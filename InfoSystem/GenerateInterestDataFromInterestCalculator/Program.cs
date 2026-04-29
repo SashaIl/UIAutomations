@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Input;
@@ -112,13 +113,12 @@ namespace GenerateInterestDataFromInterestCalculator
         {
             dateAutomationElement.Focus();
             dateAutomationElement.Click();
-            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
             Thread.Sleep(50);
             Keyboard.Type(dateTime.ToString("yyyy"));
-            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RIGHT);
+            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
             Thread.Sleep(50);
             Keyboard.Type(dateTime.ToString("MM"));
-            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RIGHT);
+            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
             Thread.Sleep(50);
             Keyboard.Type(dateTime.ToString("dd"));
         }
@@ -148,6 +148,7 @@ namespace GenerateInterestDataFromInterestCalculator
         private static decimal ReadAmount(AutomationElement automationElement)
         {
             var value = automationElement.AsTextBox().Text;
+            value = new string(value.Where(c => char.IsDigit(c) || c == ',' || c == '.' || c == '-').ToArray());
             var culture = new CultureInfo("pl-PL");
             return decimal.Parse(value, NumberStyles.Currency, culture);
         }

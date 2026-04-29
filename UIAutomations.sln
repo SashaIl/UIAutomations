@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GenerateInterestDataFromInt
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UIAutomationCore", "Core\UIAutomationCore.csproj", "{91E1FA7A-0ECF-4496-AD5A-D0727E218323}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GenerateOverduesDataFromOverdueList", "GenerateOverduesDataFromOverdueList\GenerateOverduesDataFromOverdueList.csproj", "{700129FE-EB40-493F-A372-836CD88792C7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{91E1FA7A-0ECF-4496-AD5A-D0727E218323}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{91E1FA7A-0ECF-4496-AD5A-D0727E218323}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{91E1FA7A-0ECF-4496-AD5A-D0727E218323}.Release|Any CPU.Build.0 = Release|Any CPU
+		{700129FE-EB40-493F-A372-836CD88792C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{700129FE-EB40-493F-A372-836CD88792C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{700129FE-EB40-493F-A372-836CD88792C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{700129FE-EB40-493F-A372-836CD88792C7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
