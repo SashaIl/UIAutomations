@@ -65,8 +65,9 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CLasses\GenerateOverdueDataFromOverdueService.cs" />
     <Compile Include="Enums\OverdueElement.cs" />
-    <Compile Include="Locator.cs" />
+    <Compile Include="CLasses\Locator.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

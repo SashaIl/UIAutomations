@@ -13,8 +13,8 @@ namespace GenerateInterestDataFromInterestCalculator.Classes
         private Dictionary<OverdueElement, Func<ConditionFactory, ConditionBase>> _elementsDictionary =
             new Dictionary<OverdueElement, Func<ConditionFactory, ConditionBase>>
             {
-                { OverdueElement.MainWindow, factory => factory.ByName("Kalkulator odsetek") },
-                { OverdueElement.MainPane, factory => factory.ByClassName("TKalkOdsetekExt") },
+                { OverdueElement.MainWindow, factory => factory.ByName("Księgowanie") },
+                //{ OverdueElement.MainPane, factory => factory.ByClassName("TKalkOdsetekExt") },
                 {
                     OverdueElement.Pane, factory => factory.ByControlType(FlaUI.Core.Definitions.ControlType.Pane)
                 },
