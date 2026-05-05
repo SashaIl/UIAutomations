@@ -11,33 +11,42 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 {
     internal class GenerateOverdueDataFromOverdueService
     {
-        public void ChangeDate(UIA3Automation automation)
+        private readonly Locator _locator;
+        public UIA3Automation automation = new UIA3Automation();
+
+        public GenerateOverdueDataFromOverdueService(UIA3Automation automation)
         {
-            Locator locator = new Locator();
-            locator.SetProcessId(automation.GetDesktop(), "Księgowanie");
+            this.automation = automation; 
+            _locator = new Locator();
+        }
 
-            var mainWindow = locator.FindFirstDescendant(automation.GetDesktop(), OverdueElement.MainWindow, out OverdueElement foundElement);
+        public void ChangeDate()
+        {
 
-            var mainPane = locator.FindChildAt(
+            _locator.SetProcessId(automation.GetDesktop(), "Księgowanie");
+
+            var mainWindow = _locator.FindFirstDescendant(automation.GetDesktop(), OverdueElement.MainWindowKsiegowanie, out OverdueElement foundElement);
+
+            AutomationElement mainPane = _locator.FindChildAt(
                 mainWindow,
                 1,
                 OverdueElement.Pane, out foundElement
                 );
 
-            var leftSidePane = locator.FindChildAt(
+            AutomationElement leftSidePane = _locator.FindChildAt(
                 mainPane,
                 1,
                 OverdueElement.Pane, out foundElement
                 );
 
             // 525630
-            var inputPane = locator.FindChildAt(
+            AutomationElement inputPane = _locator.FindChildAt(
                 leftSidePane,
                 0,
                 OverdueElement.Pane, out foundElement
                 );
 
-            var inputDate = locator.FindFirstDescendant(
+            AutomationElement inputDate = _locator.FindFirstDescendant(
                 inputPane,
                 OverdueElement.Pane,
                 out foundElement
@@ -49,7 +58,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             InputDate(inputDate, startDate);
         }
 
-        private static void InputDate(AutomationElement dateAutomationElement, DateTime dateTime)
+        private void InputDate(AutomationElement dateAutomationElement, DateTime dateTime)
         {
             dateAutomationElement.Focus();
             dateAutomationElement.Click();
@@ -61,6 +70,47 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
             Thread.Sleep(50);
             Keyboard.Type(dateTime.ToString("dd"));
+        }
+
+        public void Login(string id) 
+        {
+            _locator.SetProcessId(automation.GetDesktop(), "Ksiegowosc zobowiazan");
+            
+            AutomationElement mainWindow = _locator.FindFirstDescendant(
+                automation.GetDesktop(), 
+                OverdueElement.MainWindowKsiegowoscZobowiazan,
+                out OverdueElement foundElement
+                );
+
+            AutomationElement menuBar = _locator.FindChildAt(
+                mainWindow,
+                0,
+                OverdueElement.MenuBar,
+                out foundElement);
+
+
+            AutomationElement menuItemKsiegiwanie = _locator.FindChildAt(
+                menuBar,
+                2,
+                OverdueElement.MenuItem,
+                out foundElement
+                );
+
+            menuItemKsiegiwanie.Focus();
+            Thread.Sleep(200);
+
+
+            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_E);
+            Thread.Sleep(200);
+
+            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
+            Thread.Sleep(200);
+
+            //AutomationElement userIdInput = automation.FocusedElement();
+            Keyboard.Type(id.ToString());
+
+            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
+
         }
     }
 }

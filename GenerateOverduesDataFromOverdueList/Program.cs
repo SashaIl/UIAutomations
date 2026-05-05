@@ -20,7 +20,11 @@ namespace GenerateOverduesDataFromOverdueList
             using (var automation = new UIA3Automation())
             {
 
-                GenerateOverdueDataFromOverdueService service = new GenerateOverdueDataFromOverdueService();
+                GenerateOverdueDataFromOverdueService service = new GenerateOverdueDataFromOverdueService(automation);
+
+                //service.ChangeDate();
+
+                service.Login( "10001");
             }
         }
     }

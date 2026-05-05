@@ -13,7 +13,9 @@ namespace GenerateInterestDataFromInterestCalculator.Classes
         private Dictionary<OverdueElement, Func<ConditionFactory, ConditionBase>> _elementsDictionary =
             new Dictionary<OverdueElement, Func<ConditionFactory, ConditionBase>>
             {
-                { OverdueElement.MainWindow, factory => factory.ByName("Księgowanie") },
+                { OverdueElement.MainWindowKsiegowanie, factory => factory.ByName("Księgowanie") },
+                { OverdueElement.MainWindowKsiegowoscZobowiazan, factory => factory.ByName("Ksiegowosc zobowiazan") },
+                
                 //{ OverdueElement.MainPane, factory => factory.ByClassName("TKalkOdsetekExt") },
                 {
                     OverdueElement.Pane, factory => factory.ByControlType(FlaUI.Core.Definitions.ControlType.Pane)
@@ -29,7 +31,16 @@ namespace GenerateInterestDataFromInterestCalculator.Classes
                 },
                 {
                     OverdueElement.ListItem, factory => factory.ByControlType(FlaUI.Core.Definitions.ControlType.ListItem)
-                }
+                },
+                { 
+                    OverdueElement.MenuBar, factory => factory.ByControlType(FlaUI.Core.Definitions.ControlType.MenuBar)
+                },
+                {
+                    OverdueElement.MenuItem, factory => factory.ByControlType(FlaUI.Core.Definitions.ControlType.MenuItem)
+                },
+                {
+                    OverdueElement.SubItemEdycja, factory => factory.ByName("Edycja")
+                },
             };
 
     }

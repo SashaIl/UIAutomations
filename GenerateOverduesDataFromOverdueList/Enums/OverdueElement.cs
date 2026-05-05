@@ -3,13 +3,17 @@
     internal enum OverdueElement
     {
         None,
-        MainWindow,
+        MainWindowKsiegowanie,
+        MainWindowKsiegowoscZobowiazan,
         MainPane,
 
         Pane,
         ComboBox,
         Edit,
         List,
-        ListItem
+        ListItem,
+        MenuBar,
+        MenuItem,
+        SubItemEdycja
     }
 }
