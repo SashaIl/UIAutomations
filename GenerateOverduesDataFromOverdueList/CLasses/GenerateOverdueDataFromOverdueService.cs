@@ -1,11 +1,14 @@
 ﻿using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Input;
 using FlaUI.UIA3;
 using GenerateInterestDataFromInterestCalculator.Classes;
 using GenerateOverduesDataFromOverdueList.Enums;
 using System;
-using FlaUI.Core.Input;
+using System.Drawing;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Documents;
+using System.Windows.Media.Media3D;
 
 namespace GenerateOverduesDataFromOverdueList.CLasses
 {
@@ -53,7 +56,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 );
 
             Random random = new Random();
-            DateTime startDate = DateTime.Today.AddDays(-random.Next(365 * 5));
+            DateTime startDate = DateTime.Today.AddDays(random.Next(365 * 5));
 
             InputDate(inputDate, startDate);
         }
@@ -72,7 +75,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             Keyboard.Type(dateTime.ToString("dd"));
         }
 
-        public void Login(string id) 
+        public void LoginAndGoToOverdueList(string id) 
         {
             _locator.SetProcessId(automation.GetDesktop(), "Ksiegowosc zobowiazan");
             
@@ -96,21 +99,72 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 out foundElement
                 );
 
+            //menuItemKsiegiwanie.DoubleClick();
             menuItemKsiegiwanie.Focus();
-            Thread.Sleep(200);
+            Thread.Sleep(1000);
 
 
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_E);
-            Thread.Sleep(200);
+            Thread.Sleep(2000);
 
+            
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
-            Thread.Sleep(200);
+            Thread.Sleep(1000);
 
-            //AutomationElement userIdInput = automation.FocusedElement();
             Keyboard.Type(id.ToString());
 
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
+            Thread.Sleep(2000);
 
+            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.F4);
+            Thread.Sleep(1000);
+        }
+
+        public void MakeScreenshot()
+        {
+            _locator.SetProcessId(automation.GetDesktop(), "Księgowanie");
+            AutomationElement mainWindow = _locator.FindFirstDescendant(
+                automation.GetDesktop(),
+                OverdueElement.MainWindowKsiegowanie,
+                out OverdueElement foundElement
+                );
+
+
+
+            AutomationElement mainPane = _locator.FindChildAt(
+                mainWindow,
+                1,
+                OverdueElement.Pane,
+                out foundElement
+                );
+
+            AutomationElement tableAmountPane = _locator.FindChildAt(
+                mainPane,
+                0,
+                OverdueElement.Pane,
+                out foundElement
+                );
+
+            // 3212342
+            AutomationElement screenshotPane = _locator.FindChildAt(
+                tableAmountPane,
+                3,
+                OverdueElement.Pane,
+                out foundElement
+                );
+
+            //screenshotPane.Focus();
+
+            Rectangle r = new Rectangle(
+                screenshotPane.BoundingRectangle.X,
+                screenshotPane.BoundingRectangle.Y,
+                screenshotPane.BoundingRectangle.Width,
+                screenshotPane.BoundingRectangle.Height
+                );
+
+            var screenshot1 = FlaUI.Core.Capturing.Capture.Rectangle(r);
+            
+            screenshot1.ToFile("screenshot1.png");
         }
     }
 }

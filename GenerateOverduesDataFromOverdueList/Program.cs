@@ -11,8 +11,6 @@ namespace GenerateOverduesDataFromOverdueList
     internal class Program
     {
 
-        //const int DATES_COUNT_TO_GENERATE = 5;
-        //const int AMOUNTS_COUNT_TO_GENERATE = 5;
 
         static void Main(string[] args)
         {
@@ -22,9 +20,10 @@ namespace GenerateOverduesDataFromOverdueList
 
                 GenerateOverdueDataFromOverdueService service = new GenerateOverdueDataFromOverdueService(automation);
 
-                //service.ChangeDate();
+                service.LoginAndGoToOverdueList("10001");
+                service.ChangeDate();
+                service.MakeScreenshot();
 
-                service.Login( "10001");
             }
         }
     }
