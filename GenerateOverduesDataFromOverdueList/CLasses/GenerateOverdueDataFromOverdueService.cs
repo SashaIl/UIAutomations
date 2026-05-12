@@ -1,10 +1,14 @@
 ﻿using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
 using FlaUI.Core.Input;
 using FlaUI.UIA3;
 using GenerateInterestDataFromInterestCalculator.Classes;
 using GenerateOverduesDataFromOverdueList.Enums;
+using Microsoft.Extensions.Configuration;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Documents;
@@ -15,12 +19,15 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
     internal class GenerateOverdueDataFromOverdueService
     {
         private readonly Locator _locator;
+        private readonly ActionsWithDb _actionsWithDb;
         public UIA3Automation automation = new UIA3Automation();
 
-        public GenerateOverdueDataFromOverdueService(UIA3Automation automation)
+
+        public GenerateOverdueDataFromOverdueService(UIA3Automation automation, IConfiguration conf)
         {
-            this.automation = automation; 
+            this.automation = automation;
             _locator = new Locator();
+            _actionsWithDb = new ActionsWithDb(conf);
         }
 
         public void ChangeDate()
@@ -75,12 +82,12 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             Keyboard.Type(dateTime.ToString("dd"));
         }
 
-        public void LoginAndGoToOverdueList(string id) 
+        public void LoginAndGoToOverdueList(string id)
         {
             _locator.SetProcessId(automation.GetDesktop(), "Ksiegowosc zobowiazan");
-            
+
             AutomationElement mainWindow = _locator.FindFirstDescendant(
-                automation.GetDesktop(), 
+                automation.GetDesktop(),
                 OverdueElement.MainWindowKsiegowoscZobowiazan,
                 out OverdueElement foundElement
                 );
@@ -106,7 +113,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_E);
             Thread.Sleep(2000);
 
-            
+
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
             Thread.Sleep(1000);
 
@@ -117,10 +124,14 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.F4);
             Thread.Sleep(1000);
+            MaximizeOverdueListWindow();
+
         }
 
         public void MakeScreenshot()
         {
+
+            List<int> ids = _actionsWithDb.GetUserIds();
             _locator.SetProcessId(automation.GetDesktop(), "Księgowanie");
             AutomationElement mainWindow = _locator.FindFirstDescendant(
                 automation.GetDesktop(),
@@ -162,8 +173,24 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 );
 
             var screenshot1 = FlaUI.Core.Capturing.Capture.Rectangle(r);
-            
+
             screenshot1.ToFile("screenshot.png");
+        }
+
+        private void MaximizeOverdueListWindow()
+        {
+            _locator.SetProcessId(automation.GetDesktop(), "Księgowanie");
+            AutomationElement mainWindow = _locator.FindFirstDescendant(
+                automation.GetDesktop(),
+                OverdueElement.MainWindowKsiegowanie,
+                out OverdueElement foundElement
+                );
+
+            if(mainWindow.Patterns.Window.Pattern.WindowVisualState != WindowVisualState.Maximized)
+            {
+                mainWindow.Patterns.Window.Pattern.SetWindowVisualState(WindowVisualState.Maximized);
+
+            }
         }
     }
 }
