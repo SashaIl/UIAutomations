@@ -69,6 +69,7 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CLasses\DpiHelper.cs" />
     <Compile Include="CLasses\GenerateOverdueDataFromOverdueService.cs" />
     <Compile Include="Enums\OverdueElement.cs" />
     <Compile Include="CLasses\Locator.cs" />

@@ -99,7 +99,6 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 out foundElement
                 );
 
-            //menuItemKsiegiwanie.DoubleClick();
             menuItemKsiegiwanie.Focus();
             Thread.Sleep(1000);
 
@@ -153,18 +152,18 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 out foundElement
                 );
 
-            //screenshotPane.Focus();
+            float scale = DpiHelper.getScalingFactor();
 
             Rectangle r = new Rectangle(
-                screenshotPane.BoundingRectangle.X,
-                screenshotPane.BoundingRectangle.Y,
-                screenshotPane.BoundingRectangle.Width,
-                screenshotPane.BoundingRectangle.Height
+                (int)(screenshotPane.BoundingRectangle.X * scale),
+                (int)(screenshotPane.BoundingRectangle.Y * scale),
+                (int)(screenshotPane.BoundingRectangle.Width * scale),
+                (int)(screenshotPane.BoundingRectangle.Height * scale)
                 );
 
             var screenshot1 = FlaUI.Core.Capturing.Capture.Rectangle(r);
             
-            screenshot1.ToFile("screenshot1.png");
+            screenshot1.ToFile("screenshot.png");
         }
     }
 }
