@@ -362,3 +362,6 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /app
+/RESULTS
+/PARSED_IMAGES
+/IMAGES
