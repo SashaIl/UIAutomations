@@ -3,49 +3,35 @@ using FlaUI.Core.Definitions;
 using FlaUI.Core.Input;
 using FlaUI.UIA3;
 using GenerateInterestDataFromInterestCalculator.Classes;
+using GenerateOverduesDataFromOverdueList.Classes;
 using GenerateOverduesDataFromOverdueList.Enums;
 using GenerateOverduesDataFromOverdueList.SerializableClasses;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Documents;
-using System.Windows.Media.Media3D;
 
 namespace GenerateOverduesDataFromOverdueList.CLasses
 {
     internal class OverdueService
     {
-        private readonly string BASE_PATH;
         private readonly Locator _locator;
         private readonly ActionsWithDb _actionsWithDb;
         private UIA3Automation _automation = new UIA3Automation();
-
-        private readonly string _imagesFolderPath;
-        private readonly string _imageParserPath;   
-        private readonly string _parsedImagePath;
-        private readonly string _jsonResultsFolderPath;
         private string _dateRecentImage;
 
         private readonly OverdueList _overdueList;   
 
         public OverdueService(UIA3Automation automation, IConfiguration conf)
         {
-            BASE_PATH = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
             _automation = automation;
             _locator = new Locator();
             _actionsWithDb = new ActionsWithDb(conf);
-            _imagesFolderPath = Path.Combine(BASE_PATH, "IMAGES");
-            _imageParserPath = Path.Combine(BASE_PATH, "app", "app.exe");
-            _jsonResultsFolderPath = Path.Combine(BASE_PATH, "RESULTS");
-            _parsedImagePath = Path.Combine(BASE_PATH, "PARSED_IMAGES");
+            
             _overdueList = new OverdueList();
         }
 
@@ -162,7 +148,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
             string now = DateTime.Now.ToString("yyyyMMdd_HHmmss");
 
-            screenshot.ToFile(Path.Combine(_imagesFolderPath, $"screenshot_{now}.png"));
+            screenshot.ToFile(Path.Combine(AppConfig.IMAGE_FOLDER_PATH, $"screenshot_{now}.png"));
             _dateRecentImage = now;
         }
 
@@ -221,7 +207,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             var process = new Process();
             process.StartInfo.FileName = "cmd.exe";
             process.StartInfo.Arguments =
-                $"/c {_imageParserPath} {Path.Combine(_imagesFolderPath,$"screenshot_{_dateRecentImage}.png")} {Path.Combine(_parsedImagePath, $"result_{_dateRecentImage}.json")}";
+                $"/c {AppConfig.IMAGE_PARSER_PATH} {Path.Combine(AppConfig.IMAGE_FOLDER_PATH, $"screenshot_{_dateRecentImage}.png")} {Path.Combine(AppConfig.PARSED_IMAGE_PATH, $"result_{_dateRecentImage}.json")}";
 
             process.StartInfo.UseShellExecute = false;
             process.StartInfo.RedirectStandardOutput = true;
@@ -244,7 +230,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
         public void SaveDataFromParser()
         {
             string resultJson = JsonConvert.SerializeObject(_overdueList, Formatting.Indented);
-            File.WriteAllText(Path.Combine(_jsonResultsFolderPath, $"result_{_dateRecentImage}.json"), resultJson);
+            File.WriteAllText(Path.Combine(AppConfig.JSON_RESULTS_FOLDER_PATH, $"result_{_dateRecentImage}.json"), resultJson);
         }
 
         private AutomationElement ReferenceToInputInLogin()
@@ -301,11 +287,12 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 out foundElement);
             return input;
         }
+
         private OverdueOnly GetDataFromParsedImage(int accountId)
         {
             try
             {
-                string json = File.ReadAllText(Path.Combine(_parsedImagePath, $"result_{_dateRecentImage}.json"));
+                string json = File.ReadAllText(Path.Combine(AppConfig.PARSED_IMAGE_PATH, $"result_{_dateRecentImage}.json"));
 
                 OverdueDeserializer deserializer = JsonConvert.DeserializeObject<OverdueDeserializer>(json);
 

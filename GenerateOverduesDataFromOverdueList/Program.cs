@@ -1,6 +1,7 @@
 ﻿using FlaUI.Core.AutomationElements;
 using FlaUI.UIA3;
 using GenerateInterestDataFromInterestCalculator.Classes;
+using GenerateOverduesDataFromOverdueList.Classes;
 using GenerateOverduesDataFromOverdueList.CLasses;
 using GenerateOverduesDataFromOverdueList.Enums;
 using Microsoft.Extensions.Configuration;
@@ -22,6 +23,16 @@ namespace GenerateOverduesDataFromOverdueList
                 .SetBasePath(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName)
                 .AddJsonFile("overdue.json")
                 .Build();
+
+            FileSystemChecker checker = new FileSystemChecker();
+
+            if (!checker.IsImageParserExists())
+            {
+                Console.WriteLine("Image parser (app.exe) does not exists");
+                Environment.Exit(0);
+            }
+
+            checker.CreateFoldersIfNotExist();
 
             using (var automation = new UIA3Automation())
             {
@@ -95,6 +106,9 @@ namespace GenerateOverduesDataFromOverdueList
                     }
                 }
 
+                Console.Write("Wprowadź ile razy losować date: ");
+                int countOfChangingDate = Int32.Parse(Console.ReadLine());
+
 
                 foreach (int id in accountIds)
                 {
@@ -105,8 +119,12 @@ namespace GenerateOverduesDataFromOverdueList
                     }
 
                     service.LoginAndGoToOverdueList(id.ToString());
-                    service.ChangeDate();
-                    service.DataRetrievalInOverdueWindow(id);
+
+                    for(int i = 0; i < countOfChangingDate; i++)
+                    {
+                        service.ChangeDate();
+                        service.DataRetrievalInOverdueWindow(id);
+                    }
                     service.CloseOverdueListWindow();
                 }
                 service.SaveDataFromParser();

@@ -130,8 +130,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Classes\ActionsWithDb.cs" />
+    <Compile Include="Classes\AppConfig.cs" />
+    <Compile Include="Classes\FileSystemChecker.cs" />
     <Compile Include="Classes\DpiHelper.cs" />
-    <Compile Include="Classes\InterfaceService.cs" />
     <Compile Include="Classes\OverdueService.cs" />
     <Compile Include="Enums\OverdueElement.cs" />
     <Compile Include="Classes\Locator.cs" />
