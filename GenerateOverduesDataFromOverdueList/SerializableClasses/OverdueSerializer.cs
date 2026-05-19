@@ -7,12 +7,27 @@ using System.Threading.Tasks;
 
 namespace GenerateOverduesDataFromOverdueList.SerializableClasses
 {
-    public class OverdueSerializer
+
+    public class OverdueList
     {
-        [JsonProperty("USER_ID")]
+        [JsonProperty("OVERDUE_LIST")]
+        public List<OverdueOnly> OverdueOnly { get; set; } = new List<OverdueOnly>();
+    }
+
+    public class OverdueOnly
+    {
+        [JsonProperty("ACCOUNT_ID")]
         public string UserId { get; set; }
+
+        [JsonProperty("IS_SUCCESS")]
+        public bool IsSuccess { get; set; } = true;
+
+        [JsonProperty("ERROR_MESSAGE")]
+        public string ErrorMessage { get; set; }
+
         [JsonProperty("RESULTS")]
         public List<OverdueResult> Results { get; set; }
+
     }
 
     public class OverdueResult
@@ -21,15 +36,19 @@ namespace GenerateOverduesDataFromOverdueList.SerializableClasses
         public int IdResult { get; set; }
 
         [JsonProperty("DATA")]
-        public DateTime Date { get; set; }
+        public string Date { get; set; }
+
+        [JsonProperty("RATA")]
+        public int Installment { get; set; }
 
         [JsonProperty("KWOTA_ZALEGLOSCI")]
-        public decimal OverdueAmount { get; set; }
+        public double OverdueAmount { get; set; }
 
         [JsonProperty("ODSETKI")]
-        public decimal Interest { get; set; }
+        public double Interest { get; set; }
 
         [JsonProperty("RAZEM")]
-        public decimal OverdueAmountInterest { get; set; }
+        public double OverdueAmountInterest { get; set; }
     }
 }
+

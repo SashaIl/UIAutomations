@@ -41,6 +41,9 @@ namespace GenerateInterestDataFromInterestCalculator.Classes
                 {
                     OverdueElement.SubItemEdycja, factory => factory.ByName("Edycja")
                 },
+                {
+                    OverdueElement.Button, factory => factory.ByControlType(FlaUI.Core.Definitions.ControlType.Button)
+                },
             };
 
     }

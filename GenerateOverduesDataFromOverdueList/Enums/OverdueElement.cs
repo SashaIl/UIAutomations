@@ -9,6 +9,7 @@
 
         Pane,
         ComboBox,
+        Button,
         Edit,
         List,
         ListItem,

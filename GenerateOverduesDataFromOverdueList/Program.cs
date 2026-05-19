@@ -5,6 +5,7 @@ using GenerateOverduesDataFromOverdueList.CLasses;
 using GenerateOverduesDataFromOverdueList.Enums;
 using Microsoft.Extensions.Configuration;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 
@@ -25,13 +26,23 @@ namespace GenerateOverduesDataFromOverdueList
             using (var automation = new UIA3Automation())
             {
 
-                GenerateOverdueDataFromOverdueService service = new GenerateOverdueDataFromOverdueService(
+                OverdueService service = new OverdueService(
                     automation, conf);
 
-                service.LoginAndGoToOverdueList("10001");
-                service.ChangeDate();
-                service.MakeScreenshot();
 
+                ActionsWithDb actionsWithDb = new ActionsWithDb(conf);
+
+                List<int> ids = actionsWithDb.GetUserIds();
+
+
+                foreach(int id in ids)
+                {
+                    service.LoginAndGoToOverdueList(id.ToString());
+                    service.ChangeDate();
+                    service.DataRetrievalInOverdueWindow(id.ToString());
+                    service.CloseOverdueListWindow();
+                }
+                service.SaveDataFromParser();
             }
         }
     }

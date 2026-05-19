@@ -1,0 +1,193 @@
+{
+  "OVERDUE_LIST": [
+    {
+      "ACCOUNT_ID": "10001",
+      "IS_SUCCESS": true,
+      "ERROR_MESSAGE": null,
+      "RESULTS": [
+        {
+          "ID_RESULT": 0,
+          "DATA": "06.05.2025",
+          "RATA": 1,
+          "KWOTA_ZALEGLOSCI": 2.0,
+          "ODSETKI": 34.5,
+          "RAZEM": 147.62
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 1,
+          "KWOTA_ZALEGLOSCI": 112.72,
+          "ODSETKI": 939.9,
+          "RAZEM": 5741.6
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 5,
+          "KWOTA_ZALEGLOSCI": 4801.7,
+          "ODSETKI": 23.7,
+          "RAZEM": 144.7
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 6,
+          "KWOTA_ZALEGLOSCI": 121.0,
+          "ODSETKI": 0.0,
+          "RAZEM": 12.0
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 7,
+          "KWOTA_ZALEGLOSCI": 12.0,
+          "ODSETKI": 24.1,
+          "RAZEM": 147.1
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 8,
+          "KWOTA_ZALEGLOSCI": 123.0,
+          "ODSETKI": 26.4,
+          "RAZEM": 161.4
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 9,
+          "KWOTA_ZALEGLOSCI": 135.0,
+          "ODSETKI": 119.8,
+          "RAZEM": 731.8
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 10,
+          "KWOTA_ZALEGLOSCI": 612.0,
+          "ODSETKI": 31.5,
+          "RAZEM": 192.5
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 11,
+          "KWOTA_ZALEGLOSCI": 161.0,
+          "ODSETKI": 0.0,
+          "RAZEM": 12.0
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 12,
+          "KWOTA_ZALEGLOSCI": 12.0,
+          "ODSETKI": 24.1,
+          "RAZEM": 147.1
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 13,
+          "KWOTA_ZALEGLOSCI": 123.0,
+          "ODSETKI": 0.0,
+          "RAZEM": 16.0
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 14,
+          "KWOTA_ZALEGLOSCI": 16.0,
+          "ODSETKI": 24.1,
+          "RAZEM": 147.1
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 15,
+          "KWOTA_ZALEGLOSCI": 123.0,
+          "ODSETKI": 1539.5,
+          "RAZEM": 9404.5
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 16,
+          "KWOTA_ZALEGLOSCI": 7865.0,
+          "ODSETKI": 11.9,
+          "RAZEM": 42.9
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 17,
+          "KWOTA_ZALEGLOSCI": 61.0,
+          "ODSETKI": 143.3,
+          "RAZEM": 875.3
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 18,
+          "KWOTA_ZALEGLOSCI": 732.0,
+          "ODSETKI": 10.0,
+          "RAZEM": 61.0
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 19,
+          "KWOTA_ZALEGLOSCI": 51.0,
+          "ODSETKI": 27.6,
+          "RAZEM": 168.6
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.01.2026",
+          "RATA": 20,
+          "KWOTA_ZALEGLOSCI": 141.0,
+          "ODSETKI": 23.9,
+          "RAZEM": 145.9
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "12.04.2026",
+          "RATA": 1,
+          "KWOTA_ZALEGLOSCI": 122.0,
+          "ODSETKI": 15.5,
+          "RAZEM": 115.5
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "06.05.2026",
+          "RATA": 1,
+          "KWOTA_ZALEGLOSCI": 100.0,
+          "ODSETKI": 0.0,
+          "RAZEM": 30.7
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "16.09.2026",
+          "RATA": 3,
+          "KWOTA_ZALEGLOSCI": 30.7,
+          "ODSETKI": 0.0,
+          "RAZEM": 30.7
+        },
+        {
+          "ID_RESULT": 0,
+          "DATA": "16.11.2026",
+          "RATA": 4,
+          "KWOTA_ZALEGLOSCI": 30.7,
+          "ODSETKI": 0.0,
+          "RAZEM": 30.8
+        }
+      ]
+    },
+    {
+      "ACCOUNT_ID": "10002",
+      "IS_SUCCESS": false,
+      "ERROR_MESSAGE": "Could not find file 'D:\\opusit\\uiautomation\\PARSED_IMAGES\\result_20260513_134144.json'.",
+      "RESULTS": null
+    }
+  ]
+}
