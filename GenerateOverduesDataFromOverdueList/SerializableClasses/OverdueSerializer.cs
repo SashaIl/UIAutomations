@@ -17,7 +17,7 @@ namespace GenerateOverduesDataFromOverdueList.SerializableClasses
     public class OverdueOnly
     {
         [JsonProperty("ACCOUNT_ID")]
-        public string UserId { get; set; }
+        public int UserId { get; set; }
 
         [JsonProperty("IS_SUCCESS")]
         public bool IsSuccess { get; set; } = true;

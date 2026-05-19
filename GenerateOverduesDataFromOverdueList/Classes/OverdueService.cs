@@ -207,7 +207,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             btn.Click();
         }
 
-        public void DataRetrievalInOverdueWindow(string accountId)
+        public void DataRetrievalInOverdueWindow(int accountId)
         {
             MakeScreenshot();
             SendImageToParser();
@@ -301,11 +301,10 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 out foundElement);
             return input;
         }
-        private OverdueOnly GetDataFromParsedImage(string accountId)
+        private OverdueOnly GetDataFromParsedImage(int accountId)
         {
             try
             {
-
                 string json = File.ReadAllText(Path.Combine(_parsedImagePath, $"result_{_dateRecentImage}.json"));
 
                 OverdueDeserializer deserializer = JsonConvert.DeserializeObject<OverdueDeserializer>(json);
@@ -315,6 +314,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                     UserId = accountId,
                     Results = deserializer.Dates.Select((date, index) => new OverdueResult()
                     {
+                        IdResult = index,
                         Date = date,
                         Installment = deserializer.Installments[index],
                         OverdueAmount = deserializer.OverdueAmounts[index],
@@ -336,6 +336,17 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 };
             }
 
+        }
+
+        public void addNonExistedAccount(int accountId, string message = "The account does not exists!")
+        {
+            _overdueList.OverdueOnly.Add(new OverdueOnly()
+            {
+                UserId = accountId,
+                Results = null,
+                IsSuccess = false,
+                ErrorMessage = message
+            });
         }
     }
 }

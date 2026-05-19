@@ -29,17 +29,84 @@ namespace GenerateOverduesDataFromOverdueList
                 OverdueService service = new OverdueService(
                     automation, conf);
 
-
                 ActionsWithDb actionsWithDb = new ActionsWithDb(conf);
+                List<int> accountIds = new List<int>();
 
-                List<int> ids = actionsWithDb.GetUserIds();
 
+                // 1 - select all accounts
+                // 2 - select a range of account ids
+                int selectingAccIds = 0;
 
-                foreach(int id in ids)
+                while(true)
                 {
+                    try
+                    {
+                        Console.WriteLine("Z jakich kont chcesz korzystać?");
+                        Console.Write("1 - Wszystkie znajdujące się w bazie danych\n2 - Wybrany przedział\n- ");
+                        selectingAccIds = Int32.Parse(Console.ReadLine());
+
+                        if(selectingAccIds != 1 && selectingAccIds != 2) { continue; }
+                        else { break; }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(ex.ToString());
+                        continue;
+                    }
+                }
+
+
+                if(selectingAccIds == 1)
+                {
+                    accountIds = actionsWithDb.userIds;
+                }
+                else if(selectingAccIds == 2)
+                {
+                    int startRange, endRange;
+                    while (true)
+                    {
+                        try
+                        {
+                            Console.Write("\nWprowadź początek przedziału:  ");
+                            startRange = Int32.Parse(Console.ReadLine());
+
+                            Console.Write("Wprowadź koniec przedziału:  ");
+                            endRange = Int32.Parse(Console.ReadLine());
+
+                            if (startRange > endRange)
+                            {
+                                Console.WriteLine("Początek nie może być większy niż koniec!");
+                                continue;
+                            }
+                            else 
+                            {
+                                for(int i = startRange; i <= endRange; i++)
+                                {
+                                    accountIds.Add(i);
+                                }
+                                break; 
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine(ex.ToString());
+                            continue;
+                        }
+                    }
+                }
+
+
+                foreach (int id in accountIds)
+                {
+                    if (!actionsWithDb.IsAccountExists(id))
+                    {
+                        service.addNonExistedAccount(id);
+                        continue;
+                    }
+
                     service.LoginAndGoToOverdueList(id.ToString());
                     service.ChangeDate();
-                    service.DataRetrievalInOverdueWindow(id.ToString());
+                    service.DataRetrievalInOverdueWindow(id);
                     service.CloseOverdueListWindow();
                 }
                 service.SaveDataFromParser();
