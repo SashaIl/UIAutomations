@@ -20,7 +20,7 @@ namespace GenerateOverduesDataFromOverdueList
         {
 
             var conf = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName)
+                .SetBasePath(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).FullName)
                 .AddJsonFile("overdue.json")
                 .Build();
 

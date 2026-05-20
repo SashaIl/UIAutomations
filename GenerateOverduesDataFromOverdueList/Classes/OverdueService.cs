@@ -90,7 +90,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
         public void LoginAndGoToOverdueList(string id)
         {
             AutomationElement input = ReferenceToInputInLogin();
-            input.Focus();
+            input.DoubleClick();
             Keyboard.Type(id.ToString());
 
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
@@ -242,6 +242,9 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 OverdueElement.MainWindowKsiegowanie,
                 out OverdueElement foundElement
                 );
+
+            mainWindow.AsWindow().SetForeground();
+            Thread.Sleep(500);
 
             AutomationElement mainPane = _locator.FindChildAt(
                 mainWindow,
