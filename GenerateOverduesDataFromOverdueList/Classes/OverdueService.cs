@@ -23,6 +23,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
         private readonly ActionsWithDb _actionsWithDb;
         private UIA3Automation _automation = new UIA3Automation();
         private string _dateRecentImage;
+        private string _dateFormat;
 
         private readonly OverdueList _overdueList;   
 
@@ -31,6 +32,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             _automation = automation;
             _locator = new Locator();
             _actionsWithDb = new ActionsWithDb(conf);
+            _dateFormat = conf.GetValue<string>("DateFormat");
             
             _overdueList = new OverdueList();
         }
@@ -75,16 +77,32 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
         private void InputDate(AutomationElement dateAutomationElement, DateTime dateTime)
         {
+
             dateAutomationElement.Focus();
             dateAutomationElement.Click();
-            Thread.Sleep(50);
-            Keyboard.Type(dateTime.ToString("yyyy"));
-            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
-            Thread.Sleep(50);
-            Keyboard.Type(dateTime.ToString("MM"));
-            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
-            Thread.Sleep(50);
-            Keyboard.Type(dateTime.ToString("dd"));
+            if(_dateFormat == "dd.mm.yyyy")
+            {
+                Thread.Sleep(50);
+                Keyboard.Type(dateTime.ToString("yyyy"));
+                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
+                Thread.Sleep(50);
+                Keyboard.Type(dateTime.ToString("MM"));
+                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
+                Thread.Sleep(50);
+                Keyboard.Type(dateTime.ToString("dd"));
+            }
+            else if (_dateFormat == "mm-dd-yyyy")
+            {
+                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
+                Thread.Sleep(50);
+                Keyboard.Type(dateTime.ToString("yyyy"));
+                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RIGHT);
+                Thread.Sleep(50);
+                Keyboard.Type(dateTime.ToString("MM"));
+                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RIGHT);
+                Thread.Sleep(50);
+                Keyboard.Type(dateTime.ToString("dd"));
+            }
         }
 
         public void LoginAndGoToOverdueList(string id)
@@ -328,7 +346,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
         }
 
-        public void addNonExistedAccount(int accountId, string message = "The account does not exists!")
+        public void AddNonExistedAccount(int accountId, string message = "The account does not exists!")
         {
             _overdueList.OverdueOnly.Add(new OverdueOnly()
             {

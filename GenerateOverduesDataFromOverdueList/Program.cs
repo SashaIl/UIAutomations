@@ -21,7 +21,7 @@ namespace GenerateOverduesDataFromOverdueList
 
             var conf = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).FullName)
-                .AddJsonFile("overdue.json")
+                .AddJsonFile("config.json")
                 .Build();
 
             FileSystemChecker checker = new FileSystemChecker();
@@ -112,20 +112,32 @@ namespace GenerateOverduesDataFromOverdueList
 
                 foreach (int id in accountIds)
                 {
-                    if (!actionsWithDb.IsAccountExists(id))
+                    try
                     {
-                        service.addNonExistedAccount(id);
-                        continue;
+                        if (!actionsWithDb.IsAccountExists(id))
+                        {
+                            service.AddNonExistedAccount(id);
+                            continue;
+                        }
+
+                        service.LoginAndGoToOverdueList(id.ToString());
+
+                        for(int i = 0; i < countOfChangingDate; i++)
+                        {
+                            service.ChangeDate();
+                            service.DataRetrievalInOverdueWindow(id);
+                        }
+                        service.CloseOverdueListWindow();
                     }
-
-                    service.LoginAndGoToOverdueList(id.ToString());
-
-                    for(int i = 0; i < countOfChangingDate; i++)
+                    catch (ArgumentException ex)
                     {
-                        service.ChangeDate();
-                        service.DataRetrievalInOverdueWindow(id);
+                        Console.WriteLine("Otwórz okno wyboru konta");
+                        Environment.Exit(0);
                     }
-                    service.CloseOverdueListWindow();
+                    catch(Exception ex)
+                    {
+                        Console.WriteLine(ex.ToString());
+                    }
                 }
                 service.SaveDataFromParser();
             }
