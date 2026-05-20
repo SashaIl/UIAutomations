@@ -77,31 +77,36 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
         private void InputDate(AutomationElement dateAutomationElement, DateTime dateTime)
         {
+            
+            char[] DATE_SEPARATORS = new char[] { '-', '.', '/' };
+
+            char separator = '.';
+
+            // check if separator in date string
+            foreach (char i in DATE_SEPARATORS)
+            {
+                if (_dateFormat.Contains(i)) { separator = i; break; }
+            }
+
+            // if format is Dd-mm-YYyy 
+            string[] dateArr = _dateFormat.ToLower().Split(separator); 
 
             dateAutomationElement.Focus();
-            dateAutomationElement.Click();
-            if(_dateFormat == "dd.mm.yyyy")
+            Mouse.Click(new Point(
+                dateAutomationElement.BoundingRectangle.X+5,
+                dateAutomationElement.BoundingRectangle.Y+10));
+            
+            string formatSymbol = "";
+            for (int i = 0; i < dateArr.Length;i++)     
             {
-                Thread.Sleep(50);
-                Keyboard.Type(dateTime.ToString("yyyy"));
-                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
-                Thread.Sleep(50);
-                Keyboard.Type(dateTime.ToString("MM"));
-                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
-                Thread.Sleep(50);
-                Keyboard.Type(dateTime.ToString("dd"));
-            }
-            else if (_dateFormat == "mm-dd-yyyy")
-            {
-                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.LEFT);
-                Thread.Sleep(50);
-                Keyboard.Type(dateTime.ToString("yyyy"));
-                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RIGHT);
-                Thread.Sleep(50);
-                Keyboard.Type(dateTime.ToString("MM"));
-                Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RIGHT);
-                Thread.Sleep(50);
-                Keyboard.Type(dateTime.ToString("dd"));
+                formatSymbol = dateArr[i] == "mm" ? "MM" : dateArr[i];
+
+                Keyboard.Type(dateTime.ToString(formatSymbol));
+                Thread.Sleep(100);
+                if (i != dateArr.Length - 1)
+                {
+                    Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RIGHT);
+                }
             }
         }
 
