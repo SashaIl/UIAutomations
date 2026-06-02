@@ -11,8 +11,10 @@ using Newtonsoft.Json;
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace GenerateOverduesDataFromOverdueList.CLasses
@@ -24,6 +26,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
         private UIA3Automation _automation = new UIA3Automation();
         private string _dateRecentImage;
         private string _dateFormat;
+        private double _fullAmountFromOverdueList;
 
         private readonly OverdueList _overdueList;   
 
@@ -117,14 +120,14 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             Keyboard.Type(id.ToString());
 
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
-            Thread.Sleep(1000);
+            Thread.Sleep(100);
 
             Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.F4);
-            Thread.Sleep(1000);
+            Thread.Sleep(500);
             MaximizeOverdueListWindow();
         }
 
-        private void MakeScreenshot()
+        public void MakeScreenshot()
         {
 
             _locator.SetProcessId(_automation.GetDesktop(), "Księgowanie");
@@ -216,16 +219,14 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             btn.Click();
         }
 
-        public void DataRetrievalInOverdueWindow(int accountId)
+        public void SaveDataFromImage(int accountId)
         {
-            MakeScreenshot();
-            SendImageToParser();
 
             OverdueOnly overdueOnly = GetDataFromParsedImage(accountId);
             _overdueList.OverdueOnly.Add(overdueOnly);
         }
 
-        private void SendImageToParser()
+        public void SendImageToParser()
         {
             var process = new Process();
             process.StartInfo.FileName = "cmd.exe";
@@ -242,7 +243,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             process.WaitForExit();
         }
 
-        public void SaveDataFromParser()
+        public void SaveData()
         {
             string resultJson = JsonConvert.SerializeObject(_overdueList, Formatting.Indented);
             File.WriteAllText(Path.Combine(AppConfig.JSON_RESULTS_FOLDER_PATH, $"result_{_dateRecentImage}.json"), resultJson);
@@ -321,10 +322,11 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 try
                 {
 
+
                     result = new OverdueOnly()
                     {
                         UserId = accountId,
-                        IsFullAmountValid = fullAmountFromOverdueList == GetFullAmountFromOverdueList(),
+                        IsFullAmountValid = fullAmountFromOverdueList == _fullAmountFromOverdueList,
                         Results = deserializer.Dates.Select((date, index) => new OverdueResult()
                         {
                             IdResult = index,
@@ -362,7 +364,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
         }
 
-        private double GetFullAmountFromOverdueList()
+        public void SetFullAmountFromOverdueList()
         {
             _locator.SetProcessId(_automation.GetDesktop(), "Księgowanie");
             AutomationElement mainWindow = _locator.FindFirstDescendant(
@@ -384,20 +386,27 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 );
             AutomationElement fullAmountPane = _locator.FindChildAt(
                 tableAmountPane,
-                2,
+                1,
                 OverdueElement.Pane,
                 out foundElement
                 );
 
             AutomationElement fullAmountInput = _locator.FindChildAt(
-                tableAmountPane,
-                4,
-                OverdueElement.Pane,
+                fullAmountPane,
+                3,
+                OverdueElement.Edit,
                 out foundElement
                 );
 
-            double fullAmount = double.Parse(fullAmountInput.AsLabel().Text.Replace(" ", "").Replace(",", "."));
-            return fullAmount;
+            string raw = fullAmountInput.Patterns.Value.Pattern.Value.Value;
+
+            // digits, minus, dot and comma
+            string cleaned = Regex.Replace(raw, @"[^\d,.-]", "");
+
+            cleaned = cleaned.Replace(" ", "").Replace(",", ".");
+
+            double fullAmount = double.Parse(cleaned, CultureInfo.InvariantCulture);
+            _fullAmountFromOverdueList = fullAmount;
         }
 
         public void AddNonExistedAccount(int accountId, string message = "The account does not exists!")
