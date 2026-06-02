@@ -239,14 +239,6 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
             string output = process.StandardOutput.ReadToEnd();
             string error = process.StandardError.ReadToEnd();
-            if(!string.IsNullOrEmpty(error))
-            {
-                Console.WriteLine("ImageParser Error: " + error);
-            }
-            else if(!string.IsNullOrEmpty(output))
-            {
-                Console.WriteLine("ImageParser: " + output);
-            }
             process.WaitForExit();
         }
 
@@ -322,19 +314,38 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
                 OverdueDeserializer deserializer = JsonConvert.DeserializeObject<OverdueDeserializer>(json);
 
-                OverdueOnly result = new OverdueOnly()
+                double fullAmountFromOverdueList = deserializer.OverdueAmountInterests.Sum();
+
+                OverdueOnly result = null;
+
+                try
                 {
-                    UserId = accountId,
-                    Results = deserializer.Dates.Select((date, index) => new OverdueResult()
+
+                    result = new OverdueOnly()
                     {
-                        IdResult = index,
-                        Date = date,
-                        Installment = deserializer.Installments[index],
-                        OverdueAmount = deserializer.OverdueAmounts[index],
-                        Interest = deserializer.Interests[index],
-                        OverdueAmountInterest = deserializer.OverdueAmountInterests[index]
-                    }).ToList()
-                };
+                        UserId = accountId,
+                        IsFullAmountValid = fullAmountFromOverdueList == GetFullAmountFromOverdueList(),
+                        Results = deserializer.Dates.Select((date, index) => new OverdueResult()
+                        {
+                            IdResult = index,
+                            Date = date,
+                            Installment = deserializer.Installments[index],
+                            OverdueAmount = deserializer.OverdueAmounts[index],
+                            Interest = deserializer.Interests[index],
+                            OverdueAmountInterest = deserializer.OverdueAmountInterests[index]
+                        }).ToList()
+                    };
+                }
+                catch(ArgumentException ex)
+                {
+                    return new OverdueOnly()
+                    {
+                        UserId = accountId,
+                        Results = null,
+                        IsSuccess = false,
+                        ErrorMessage = $"Invalid count of elements from image parser! ({Path.Combine(AppConfig.PARSED_IMAGE_PATH, $"result_{_dateRecentImage}.json")}) " + ex.Message
+                    };
+                }
 
                 return result;
             }
@@ -349,6 +360,44 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                 };
             }
 
+        }
+
+        private double GetFullAmountFromOverdueList()
+        {
+            _locator.SetProcessId(_automation.GetDesktop(), "Księgowanie");
+            AutomationElement mainWindow = _locator.FindFirstDescendant(
+                _automation.GetDesktop(),
+                OverdueElement.MainWindowKsiegowanie,
+                out OverdueElement foundElement
+                );
+            AutomationElement mainPane = _locator.FindChildAt(
+                mainWindow,
+                1,
+                OverdueElement.Pane,
+                out foundElement
+                );
+            AutomationElement tableAmountPane = _locator.FindChildAt(
+                mainPane,
+                0,
+                OverdueElement.Pane,
+                out foundElement
+                );
+            AutomationElement fullAmountPane = _locator.FindChildAt(
+                tableAmountPane,
+                2,
+                OverdueElement.Pane,
+                out foundElement
+                );
+
+            AutomationElement fullAmountInput = _locator.FindChildAt(
+                tableAmountPane,
+                4,
+                OverdueElement.Pane,
+                out foundElement
+                );
+
+            double fullAmount = double.Parse(fullAmountInput.AsLabel().Text.Replace(" ", "").Replace(",", "."));
+            return fullAmount;
         }
 
         public void AddNonExistedAccount(int accountId, string message = "The account does not exists!")

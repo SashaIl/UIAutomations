@@ -7,6 +7,7 @@ using GenerateOverduesDataFromOverdueList.Enums;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 
@@ -109,6 +110,7 @@ namespace GenerateOverduesDataFromOverdueList
                 Console.Write("Wprowadź ile razy losować date: ");
                 int countOfChangingDate = Int32.Parse(Console.ReadLine());
 
+                Stopwatch stopwatch = new Stopwatch();
 
                 foreach (int id in accountIds)
                 {
@@ -120,14 +122,30 @@ namespace GenerateOverduesDataFromOverdueList
                             continue;
                         }
 
+                        stopwatch.Start();
                         service.LoginAndGoToOverdueList(id.ToString());
-
-                        for(int i = 0; i < countOfChangingDate; i++)
+                        stopwatch.Stop();
+                        Console.WriteLine($"Czas logowania dla konta {id}: {stopwatch.ElapsedMilliseconds} ms");
+                        stopwatch.Reset();
+                        for (int i = 0; i < countOfChangingDate; i++)
                         {
+                            stopwatch.Start();
                             service.ChangeDate();
+                            stopwatch.Stop();
+                            Console.WriteLine($"Czas zmiany daty dla konta {id}: {stopwatch.ElapsedMilliseconds} ms");
+                            
+                            stopwatch.Reset();
+                            stopwatch.Start();
                             service.DataRetrievalInOverdueWindow(id);
+                            stopwatch.Stop();
+                            Console.WriteLine($"Czas pobierania danych dla konta {id}: {stopwatch.ElapsedMilliseconds} ms");
                         }
+
+                        stopwatch.Reset();
+                        stopwatch.Start();
                         service.CloseOverdueListWindow();
+                        stopwatch.Stop();
+                        Console.WriteLine($"Czas zamykania okna dla konta {id}: {stopwatch.ElapsedMilliseconds} ms");
                     }
                     catch (ArgumentException ex)
                     {
