@@ -116,8 +116,12 @@ namespace GenerateOverduesDataFromOverdueList
 
                 Stopwatch stopwatch = new Stopwatch();
                 stopwatch.Start();
+
+                string now;
+
                 foreach (int id in accountIds)
                 {
+                    now = DateTime.Now.ToString("yyyyMMdd_HHmmss_ffff");
                     try
                     {
                         if (!actionsWithDb.IsAccountExists(id))
@@ -131,8 +135,9 @@ namespace GenerateOverduesDataFromOverdueList
                         {
 
                             service.ChangeDate();
-                            service.MakeScreenshot();
+                            service.MakeScreenshot(now);
 
+                            await semaphore.WaitAsync();
                             // do it because it is another thread and window where this info is located can be changed by main thread
                             service.SetFullAmountFromOverdueList();
 
@@ -140,8 +145,7 @@ namespace GenerateOverduesDataFromOverdueList
                             {
                                 try
                                 {
-                                    service.SendImageToParser();
-                                    service.SaveDataFromImage(id);
+                                    service.SaveDataFromImage(id, now);
                                 }
                                 finally
                                 {
@@ -164,7 +168,9 @@ namespace GenerateOverduesDataFromOverdueList
                 }
 
                 await Task.WhenAll(tasks);
-                service.SaveData();
+
+                now = DateTime.Now.ToString("yyyyMMdd_HHmmss_ffff");
+                service.SaveData(now);
 
                 stopwatch.Stop();
                 Console.WriteLine(stopwatch.ElapsedMilliseconds + "ms");

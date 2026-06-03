@@ -22,9 +22,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
     internal class OverdueService
     {
         private readonly Locator _locator;
-        private readonly ActionsWithDb _actionsWithDb;
         private UIA3Automation _automation = new UIA3Automation();
-        private string _dateRecentImage;
         private string _dateFormat;
         private double _fullAmountFromOverdueList;
 
@@ -34,7 +32,6 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
         {
             _automation = automation;
             _locator = new Locator();
-            _actionsWithDb = new ActionsWithDb(conf);
             _dateFormat = conf.GetValue<string>("DateFormat");
             
             _overdueList = new OverdueList();
@@ -127,7 +124,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             MaximizeOverdueListWindow();
         }
 
-        public void MakeScreenshot()
+        public void MakeScreenshot(string now)
         {
 
             _locator.SetProcessId(_automation.GetDesktop(), "Księgowanie");
@@ -172,10 +169,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
 
             var screenshot = FlaUI.Core.Capturing.Capture.Rectangle(r);
 
-            string now = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-
             screenshot.ToFile(Path.Combine(AppConfig.IMAGE_FOLDER_PATH, $"screenshot_{now}.png"));
-            _dateRecentImage = now;
         }
 
         private void MaximizeOverdueListWindow()
@@ -219,34 +213,43 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             btn.Click();
         }
 
-        public void SaveDataFromImage(int accountId)
+        public void SaveDataFromImage(int accountId, string now)
         {
 
-            OverdueOnly overdueOnly = GetDataFromParsedImage(accountId);
-            _overdueList.OverdueOnly.Add(overdueOnly);
+
+            OverdueOnly overdueOnly = GetDataFromParsedImage(accountId, now);
+            
+            object locker = new object();
+            lock (locker)
+            {
+                _overdueList.OverdueOnly.Add(overdueOnly);
+            }
         }
 
-        public void SendImageToParser()
+        private OverdueDeserializer GetDeserializedDataFromImage(string now)
         {
             var process = new Process();
             process.StartInfo.FileName = "cmd.exe";
             process.StartInfo.Arguments =
-                $"/c {AppConfig.IMAGE_PARSER_PATH} {Path.Combine(AppConfig.IMAGE_FOLDER_PATH, $"screenshot_{_dateRecentImage}.png")} {Path.Combine(AppConfig.PARSED_IMAGE_PATH, $"result_{_dateRecentImage}.json")}";
+                $"/c {AppConfig.IMAGE_PARSER_PATH} {Path.Combine(AppConfig.IMAGE_FOLDER_PATH, $"screenshot_{now}.png")}";
 
             process.StartInfo.UseShellExecute = false;
             process.StartInfo.RedirectStandardOutput = true;
             process.StartInfo.RedirectStandardError = true;
+
             process.Start();
-
-            string output = process.StandardOutput.ReadToEnd();
-            string error = process.StandardError.ReadToEnd();
+            
+            string parsedImageData = process.StandardError.ReadToEnd();
             process.WaitForExit();
+            
+            OverdueDeserializer deserializer = JsonConvert.DeserializeObject<OverdueDeserializer>(parsedImageData);
+            return deserializer;
         }
-
-        public void SaveData()
+            
+        public void SaveData(string now)
         {
             string resultJson = JsonConvert.SerializeObject(_overdueList, Formatting.Indented);
-            File.WriteAllText(Path.Combine(AppConfig.JSON_RESULTS_FOLDER_PATH, $"result_{_dateRecentImage}.json"), resultJson);
+            File.WriteAllText(Path.Combine(AppConfig.JSON_RESULTS_FOLDER_PATH, $"result_{now}.json"), resultJson);
         }
 
         private AutomationElement ReferenceToInputInLogin()
@@ -307,13 +310,11 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             return input;
         }
 
-        private OverdueOnly GetDataFromParsedImage(int accountId)
+        private OverdueOnly GetDataFromParsedImage(int accountId, string now)
         {
             try
             {
-                string json = File.ReadAllText(Path.Combine(AppConfig.PARSED_IMAGE_PATH, $"result_{_dateRecentImage}.json"));
-
-                OverdueDeserializer deserializer = JsonConvert.DeserializeObject<OverdueDeserializer>(json);
+                OverdueDeserializer deserializer = GetDeserializedDataFromImage(now);
 
                 double fullAmountFromOverdueList = deserializer.OverdueAmountInterests.Sum();
 
@@ -326,6 +327,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                     result = new OverdueOnly()
                     {
                         UserId = accountId,
+                        FullAmount = _fullAmountFromOverdueList,
                         IsFullAmountValid = fullAmountFromOverdueList == _fullAmountFromOverdueList,
                         Results = deserializer.Dates.Select((date, index) => new OverdueResult()
                         {
@@ -345,7 +347,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                         UserId = accountId,
                         Results = null,
                         IsSuccess = false,
-                        ErrorMessage = $"Invalid count of elements from image parser! ({Path.Combine(AppConfig.PARSED_IMAGE_PATH, $"result_{_dateRecentImage}.json")}) " + ex.Message
+                        ErrorMessage = $"Invalid count of elements from image parser! ({Path.Combine(AppConfig.PARSED_IMAGE_PATH, $"result_{now}.json")}) " + ex.Message
                     };
                 }
 

@@ -25,6 +25,9 @@ namespace GenerateOverduesDataFromOverdueList.SerializableClasses
         [JsonProperty("IS_FULL_AMOUNT_VALID")]
         public bool IsFullAmountValid { get; set; }
 
+        [JsonProperty("FULL_AMOUNT")]
+        public double FullAmount { get; set; }
+
         [JsonProperty("ERROR_MESSAGE")]
         public string ErrorMessage { get; set; }
 
