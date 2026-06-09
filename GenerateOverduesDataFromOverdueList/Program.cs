@@ -41,7 +41,7 @@ namespace GenerateOverduesDataFromOverdueList
                     automation, conf);
 
                 // save data when the program is closed by user with ctrl+c
-                Console.CancelKeyPress += (object s, ConsoleCancelEventArgs e) =>
+                AppDomain.CurrentDomain.ProcessExit += (object s, EventArgs e) => 
                 {
                     string dateNow = DateTime.Now.ToString("yyyyMMdd_HHmmss_ffff");
                     service.SaveData(dateNow);
@@ -123,8 +123,6 @@ namespace GenerateOverduesDataFromOverdueList
                 stopwatch.Start();
 
 
-                
-
                 foreach (int id in accountIds)
                 {
 
@@ -136,11 +134,6 @@ namespace GenerateOverduesDataFromOverdueList
                             continue;
                         }
 
-                        //if(actionsWithDb.IsAccountEmpty(id, systemId))
-                        //{
-                        //    service.AddNonExistedAccount(id, "The account is empty");
-                        //    continue;
-                        //}
 
                         service.LoginAndGoToOverdueList(id.ToString());
                         for (int i = 0; i < countOfChangingDate; i++)
