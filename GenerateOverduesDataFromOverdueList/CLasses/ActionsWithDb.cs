@@ -12,27 +12,31 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
     public class ActionsWithDb
     {
         private readonly string _connStr;
+        private int _systemId;
         public List<int> userIds = new List<int>();
         public ActionsWithDb(IConfiguration conf)
         {
             _connStr = conf.GetConnectionString("fireBirdSqlStr");
-            userIds = GetUserIds();
         }
 
+        public void SetSystemId(int systemId)
+        {
+            this._systemId = systemId;
+        }
 
         public bool IsAccountExists(int accountId)
         {
             return userIds.Any(id => id == accountId);
         }
 
-        private List<int> GetUserIds()
+        public void SetUserIds()
         {
             List<int> ids = new List<int>();
             int id = 0;
             using (FbConnection fbConn = new FbConnection(_connStr))
             {
                 fbConn.Open();
-                using (FbCommand command = new FbCommand("SELECT ID_KONTA_W FROM KZ_KONTA_W", fbConn))
+                using (FbCommand command = new FbCommand($"SELECT ID_KONTA_W FROM IS_KONTA_W WHERE ID_SYSTEMU = {_systemId}", fbConn))
                 {
                     using (FbDataReader reader = command.ExecuteReader())
                     {
@@ -43,7 +47,22 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                     }
                 }
             }
-            return ids;
+            userIds = ids;
+        }
+
+        public bool IsAccountEmpty(int accountId, int systemId)
+        {
+            using (FbConnection fbConn = new FbConnection(_connStr))
+            {
+                fbConn.Open();
+                using (FbCommand command = new FbCommand($"SELECT ID_KONTA_K  FROM KZ_KSIEG WHERE ID_KONTA_W  = {accountId} AND ID_SYSTEMU = {systemId}", fbConn))
+                {
+                    using (FbDataReader reader = command.ExecuteReader())
+                    {
+                        return !reader.Read();
+                    }
+                }
+            }
         }
     }
 }

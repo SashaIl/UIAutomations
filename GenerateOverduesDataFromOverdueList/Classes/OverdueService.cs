@@ -248,6 +248,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
             
         public void SaveData(string now)
         {
+            if (_overdueList.OverdueOnly.Count == 0) return;
             string resultJson = JsonConvert.SerializeObject(_overdueList, Formatting.Indented);
             File.WriteAllText(Path.Combine(AppConfig.JSON_RESULTS_FOLDER_PATH, $"result_{now}.json"), resultJson);
         }
@@ -347,7 +348,7 @@ namespace GenerateOverduesDataFromOverdueList.CLasses
                         UserId = accountId,
                         Results = null,
                         IsSuccess = false,
-                        ErrorMessage = $"Invalid count of elements from image parser! ({Path.Combine(AppConfig.PARSED_IMAGE_PATH, $"result_{now}.json")}) " + ex.Message
+                        ErrorMessage = $"Invalid count of elements from image parser! " + ex.Message
                     };
                 }
 

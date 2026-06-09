@@ -1,9 +1,6 @@
-﻿using FlaUI.Core.AutomationElements;
-using FlaUI.UIA3;
-using GenerateInterestDataFromInterestCalculator.Classes;
+﻿using FlaUI.UIA3;
 using GenerateOverduesDataFromOverdueList.Classes;
 using GenerateOverduesDataFromOverdueList.CLasses;
-using GenerateOverduesDataFromOverdueList.Enums;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
@@ -11,6 +8,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using UIAutomationCore.Exceptions;
 
 namespace GenerateOverduesDataFromOverdueList
 {
@@ -42,8 +40,25 @@ namespace GenerateOverduesDataFromOverdueList
                 OverdueService service = new OverdueService(
                     automation, conf);
 
+                // save data when the program is closed by user with ctrl+c
+                Console.CancelKeyPress += (object s, ConsoleCancelEventArgs e) =>
+                {
+                    string dateNow = DateTime.Now.ToString("yyyyMMdd_HHmmss_ffff");
+                    service.SaveData(dateNow);
+                };
+
                 ActionsWithDb actionsWithDb = new ActionsWithDb(conf);
                 List<int> accountIds = new List<int>();
+
+                int systemId = 0;
+
+                Program.Input(ref systemId, "Wprowadż id systemu: ");
+
+                // set system id for future use in methods of ActionsWithDb class and get user ids from database
+                actionsWithDb.SetSystemId(systemId);
+
+                // set user ids from database to field in ActionsWithDb class, because it will be used more than once and it is better to get it once than every time when we need it
+                actionsWithDb.SetUserIds();
 
 
                 // 1 - select all accounts
@@ -52,21 +67,12 @@ namespace GenerateOverduesDataFromOverdueList
 
                 while(true)
                 {
-                    try
-                    {
-                        Console.WriteLine("Z jakich kont chcesz korzystać?");
-                        Console.Write("1 - Wszystkie znajdujące się w bazie danych\n2 - Wybrany przedział\n- ");
-                        selectingAccIds = Int32.Parse(Console.ReadLine());
+                    Program.Input(ref selectingAccIds, "Z jakich kont chcesz korzystać?\n1 - Wszystkie znajdujące się w bazie danych\n2 - Wybrany przedział\n- ");
 
-                        if(selectingAccIds != 1 && selectingAccIds != 2) { continue; }
-                        else { break; }
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine(ex.ToString());
-                        continue;
-                    }
+                    if (selectingAccIds != 1 && selectingAccIds != 2) { continue; }
+                    else { break; }
                 }
+
 
 
                 if(selectingAccIds == 1)
@@ -75,16 +81,14 @@ namespace GenerateOverduesDataFromOverdueList
                 }
                 else if(selectingAccIds == 2)
                 {
-                    int startRange, endRange;
+                    int startRange = 0, endRange = 0;
                     while (true)
                     {
                         try
                         {
-                            Console.Write("\nWprowadź początek przedziału:  ");
-                            startRange = Int32.Parse(Console.ReadLine());
+                            Program.Input(ref startRange, "Wprowadź początek przedziału:  ");
 
-                            Console.Write("Wprowadź koniec przedziału:  ");
-                            endRange = Int32.Parse(Console.ReadLine());
+                            Program.Input(ref endRange, "Wprowadź koniec przedziału:  ");
 
                             if (startRange > endRange)
                             {
@@ -108,8 +112,9 @@ namespace GenerateOverduesDataFromOverdueList
                     }
                 }
 
-                Console.Write("Wprowadź ile razy losować date: ");
-                int countOfChangingDate = Int32.Parse(Console.ReadLine());
+                int countOfChangingDate = 0;
+
+                Program.Input(ref countOfChangingDate, "Ile razy chcesz zmienić datę: ");
 
                 List<Task> tasks = new List<Task>();
                 SemaphoreSlim semaphore = new SemaphoreSlim(1,10);
@@ -117,11 +122,12 @@ namespace GenerateOverduesDataFromOverdueList
                 Stopwatch stopwatch = new Stopwatch();
                 stopwatch.Start();
 
-                string now;
+
+                
 
                 foreach (int id in accountIds)
                 {
-                    now = DateTime.Now.ToString("yyyyMMdd_HHmmss_ffff");
+
                     try
                     {
                         if (!actionsWithDb.IsAccountExists(id))
@@ -130,14 +136,22 @@ namespace GenerateOverduesDataFromOverdueList
                             continue;
                         }
 
+                        //if(actionsWithDb.IsAccountEmpty(id, systemId))
+                        //{
+                        //    service.AddNonExistedAccount(id, "The account is empty");
+                        //    continue;
+                        //}
+
                         service.LoginAndGoToOverdueList(id.ToString());
                         for (int i = 0; i < countOfChangingDate; i++)
                         {
+                            string dateNow = DateTime.Now.ToString("yyyyMMdd_HHmmss_ffff");
 
                             service.ChangeDate();
-                            service.MakeScreenshot(now);
+                            service.MakeScreenshot(dateNow);
 
                             await semaphore.WaitAsync();
+
                             // do it because it is another thread and window where this info is located can be changed by main thread
                             service.SetFullAmountFromOverdueList();
 
@@ -145,7 +159,7 @@ namespace GenerateOverduesDataFromOverdueList
                             {
                                 try
                                 {
-                                    service.SaveDataFromImage(id, now);
+                                    service.SaveDataFromImage(id, dateNow);
                                 }
                                 finally
                                 {
@@ -161,7 +175,7 @@ namespace GenerateOverduesDataFromOverdueList
                         Console.WriteLine($"Otwórz okno wyboru konta! {ex.Message}");
                         Environment.Exit(0);
                     }
-                    catch(Exception ex)
+                    catch (Exception ex)
                     {
                         Console.WriteLine(ex.ToString());
                     }
@@ -169,11 +183,43 @@ namespace GenerateOverduesDataFromOverdueList
 
                 await Task.WhenAll(tasks);
 
-                now = DateTime.Now.ToString("yyyyMMdd_HHmmss_ffff");
+                string now = DateTime.Now.ToString("yyyyMMdd_HHmmss_ffff");
                 service.SaveData(now);
 
                 stopwatch.Stop();
                 Console.WriteLine(stopwatch.ElapsedMilliseconds + "ms");
+            }
+        }
+
+
+        static void Input<T>(ref T value, string prompt) where T : IConvertible
+        {
+            var type = typeof(T);
+            while (true)
+            {
+                try
+                {
+                    Console.Write(prompt);
+                    value = (T)Convert.ChangeType(Console.ReadLine(), type);
+
+                    break;
+                }
+                catch (FormatException fe)
+                {
+                    Console.WriteLine("Niepoprawny format! Spróbuj ponownie.");
+                }
+                catch (OverflowException oe)
+                {
+                    Console.WriteLine("Wprowadzona liczba jest zbyt duża lub zbyt mała! Spróbuj ponownie.");
+                }
+                catch (InvalidCastException ice)
+                {
+                    Console.WriteLine("Nie można przekonwertować wprowadzonej wartości! Spróbuj ponownie.");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Spróbuj ponownie!");
+                }
             }
         }
     }

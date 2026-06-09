@@ -12,7 +12,7 @@ namespace GenerateOverduesDataFromOverdueList.Classes
 
         public void CreateFoldersIfNotExist()
         {
-            string[] paths = { AppConfig.IMAGE_FOLDER_PATH, AppConfig.JSON_RESULTS_FOLDER_PATH, AppConfig.PARSED_IMAGE_PATH };
+            string[] paths = { AppConfig.IMAGE_FOLDER_PATH, AppConfig.JSON_RESULTS_FOLDER_PATH };
             
             foreach (string path in paths)
             {
